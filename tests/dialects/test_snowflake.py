@@ -1539,6 +1539,22 @@ class TestSnowflake(Validator):
                 "snowflake": "OBJECT_CONSTRUCT_KEEP_NULL('key_1', 'one', 'key_2', NULL)",
             },
         )
+        self.validate_identity(
+            "SELECT OBJECT_CONSTRUCT_KEEP_NULL('a', x, 'b', NOT y IS NULL) FROM t",
+            "SELECT OBJECT_CONSTRUCT_KEEP_NULL('a', x, 'b', NOT y IS NULL) FROM t",
+        )
+        self.validate_identity(
+            "SELECT OBJECT_CONSTRUCT_KEEP_NULL('a', x, 'b', y IS NOT NULL) FROM t",
+            "SELECT OBJECT_CONSTRUCT_KEEP_NULL('a', x, 'b', NOT y IS NULL) FROM t",
+        )
+        self.validate_identity("SELECT OBJECT_CONSTRUCT_KEEP_NULL('b', y = 1) FROM t")
+        self.validate_identity(
+            "SELECT OBJECT_CONSTRUCT_KEEP_NULL('a', y = 1 AND z > 2 OR w IN (1, 2)) FROM t"
+        )
+        self.validate_identity(
+            "SELECT TO_JSON(OBJECT_CONSTRUCT_KEEP_NULL('a', x, 'b', y IS NOT NULL, 'c', z, 'd', w)) AS r FROM t",
+            "SELECT TO_JSON(OBJECT_CONSTRUCT_KEEP_NULL('a', x, 'b', NOT y IS NULL, 'c', z, 'd', w)) AS r FROM t",
+        )
         # Test simple case - uses MAKE_TIME (values within normal ranges)
         self.validate_all(
             "SELECT TIME_FROM_PARTS(12, 34, 56)",

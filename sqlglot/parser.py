@@ -9168,7 +9168,7 @@ class Parser:
         key = self._parse_column()
         self._match_set(self.JSON_KEY_VALUE_SEPARATOR_TOKENS)
         self._match_text_seq("VALUE")
-        value = self._parse_bitwise()
+        value = self._parse_disjunction()
 
         if not key and not value:
             return None
